@@ -1,0 +1,704 @@
+pip install pandas numpy nltk scikit-learn matplotlib seaborn
+
+import pandas as pd
+import numpy as np
+import re
+import nltk
+
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from pathlib import Path
+from collections import Counter
+from nltk.tokenize import wordpunct_tokenize
+
+from sklearn.model_selection import train_test_split
+
+from sklearn.feature_extraction.text import (
+    CountVectorizer,
+    TfidfVectorizer
+)
+
+from sklearn.linear_model import LogisticRegression
+
+from sklearn.metrics import (
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score,
+    classification_report,
+    confusion_matrix
+)
+
+
+DATA_DIR = Path(
+    r"C:\Users\eshan\Downloads\sentiment+labelled+sentences (2)"
+)
+
+
+def load_dataset(data_dir):
+
+    
+    txt_files = sorted(
+        file for file in data_dir.rglob("*.txt")
+        if file.name.lower().endswith("labelled.txt")
+    )
+
+    data = []
+
+    
+    if txt_files:
+
+        for file in txt_files:
+
+            temp_df = pd.read_csv(
+                file,
+                sep="\t",
+                header=None,
+                names=["text", "sentiment"],
+                encoding="utf-8",
+                engine="python"
+            )
+
+            data.append(temp_df)
+
+        df = pd.concat(data, ignore_index=True)
+
+    else:
+
+        
+        csv_files = sorted(data_dir.rglob("*.csv"))
+
+        if not csv_files:
+            raise FileNotFoundError(
+                "Dataset files not found. "
+                "Check your DATA_DIR path."
+            )
+
+        raw_df = pd.read_csv(csv_files[0])
+
+        
+        columns = {
+            str(column).strip().lower(): column
+            for column in raw_df.columns
+        }
+
+        text_column = next(
+            (
+                columns[name]
+                for name in [
+                    "text",
+                    "sentence",
+                    "review",
+                    "review_text",
+                    "content"
+                ]
+                if name in columns
+            ),
+            None
+        )
+
+        sentiment_column = next(
+            (
+                columns[name]
+                for name in [
+                    "sentiment",
+                    "label",
+                    "polarity",
+                    "target"
+                ]
+                if name in columns
+            ),
+            None
+        )
+
+        
+        if text_column is None or sentiment_column is None:
+
+            if raw_df.shape[1] < 2:
+                raise ValueError(
+                    "CSV must contain text and sentiment columns."
+                )
+
+            text_column = raw_df.columns[0]
+            sentiment_column = raw_df.columns[1]
+
+        df = raw_df[[text_column, sentiment_column]].copy()
+
+        df.columns = ["text", "sentiment"]
+
+    return df
+
+
+df = load_dataset(DATA_DIR)
+
+
+
+df = df.dropna(subset=["text", "sentiment"]).copy()
+
+
+df["text"] = df["text"].astype(str)
+
+
+numeric_labels = pd.to_numeric(
+    df["sentiment"],
+    errors="coerce"
+)
+
+if numeric_labels.notna().all():
+
+    df["sentiment"] = numeric_labels
+
+else:
+
+    label_map = {
+        "positive": 1,
+        "negative": 0,
+        "pos": 1,
+        "neg": 0
+    }
+
+    df["sentiment"] = (
+        df["sentiment"]
+        .astype(str)
+        .str.strip()
+        .str.lower()
+        .map(label_map)
+    )
+
+df = df.dropna(subset=["sentiment"])
+
+df["sentiment"] = df["sentiment"].astype(int)
+
+
+df = df[df["sentiment"].isin([0, 1])].copy()
+
+
+print("\nDataset Loaded Successfully!")
+
+print("\nFirst Five Rows:")
+print(df.head())
+
+print("\nDataset Shape:")
+print(df.shape)
+
+print("\nColumn Names:")
+print(df.columns)
+
+print("\nSentiment Distribution:")
+print(df["sentiment"].value_counts())
+
+
+
+
+def clean_text(text):
+
+    
+    text = text.lower()
+
+    
+    text = re.sub(r"[^a-zA-Z\s]", " ", text)
+
+    
+    text = re.sub(r"\s+", " ", text).strip()
+
+    return text
+
+
+
+df["clean_text"] = df["text"].apply(clean_text)
+
+
+print("\nOriginal and Cleaned Text:")
+
+print(
+    df[["text", "clean_text"]].head(10)
+)
+
+
+
+
+
+
+print("\nPositive Reviews:")
+
+positive_reviews = df[df["sentiment"] == 1]
+
+print(
+    positive_reviews["text"].head(5)
+)
+
+
+
+print("\nNegative Reviews:")
+
+negative_reviews = df[df["sentiment"] == 0]
+
+print(
+    negative_reviews["text"].head(5)
+)
+
+
+
+
+df["sentiment_label"] = df["sentiment"].map({
+    0: "Negative",
+    1: "Positive"
+})
+
+
+plt.figure(figsize=(7, 5))
+
+sns.countplot(
+    data=df,
+    x="sentiment_label"
+)
+
+plt.title("Positive and Negative Reviews")
+
+plt.xlabel("Sentiment")
+
+plt.ylabel("Number of Reviews")
+
+plt.show()
+
+
+
+
+def get_word_counts(text_series):
+
+    words = []
+
+    for text in text_series:
+
+        tokens = wordpunct_tokenize(text)
+
+        for word in tokens:
+
+            if word.isalpha() and len(word) > 2:
+
+                words.append(word)
+
+    return Counter(words)
+
+
+
+all_word_counts = get_word_counts(
+    df["clean_text"]
+)
+
+
+print("\nMost Frequently Occurring Words:")
+
+print(
+    all_word_counts.most_common(20)
+)
+
+
+
+
+positive_word_counts = get_word_counts(
+    df[df["sentiment"] == 1]["clean_text"]
+)
+
+negative_word_counts = get_word_counts(
+    df[df["sentiment"] == 0]["clean_text"]
+)
+
+
+print("\nFrequently Occurring Positive Words:")
+
+print(
+    positive_word_counts.most_common(15)
+)
+
+
+print("\nFrequently Occurring Negative Words:")
+
+print(
+    negative_word_counts.most_common(15)
+)
+
+
+
+
+def plot_top_words(word_counts, title):
+
+    top_words = word_counts.most_common(15)
+
+    word_df = pd.DataFrame(
+        top_words,
+        columns=["word", "count"]
+    )
+
+    word_df = word_df.sort_values(
+        by="count"
+    )
+
+    plt.figure(figsize=(9, 6))
+
+    sns.barplot(
+        data=word_df,
+        x="count",
+        y="word"
+    )
+
+    plt.title(title)
+
+    plt.xlabel("Frequency")
+
+    plt.ylabel("Words")
+
+    plt.show()
+
+
+plot_top_words(
+    all_word_counts,
+    "Most Frequently Occurring Words"
+)
+
+
+plot_top_words(
+    positive_word_counts,
+    "Frequently Occurring Positive Words"
+)
+
+
+plot_top_words(
+    negative_word_counts,
+    "Frequently Occurring Negative Words"
+)
+
+
+
+
+X = df["clean_text"]
+
+y = df["sentiment"]
+
+
+X_train, X_test, y_train, y_test = train_test_split(
+
+    X,
+    y,
+
+    test_size=0.2,
+
+    random_state=42,
+
+    stratify=y
+)
+
+
+print("\nTraining Data Size:")
+print(len(X_train))
+
+
+print("\nTesting Data Size:")
+print(len(X_test))
+
+
+
+
+bow_vectorizer = CountVectorizer(
+    max_features=10000,
+    ngram_range=(1, 2)
+)
+
+
+
+X_train_bow = bow_vectorizer.fit_transform(
+    X_train
+)
+
+
+
+X_test_bow = bow_vectorizer.transform(
+    X_test
+)
+
+
+print("\nBOW Representation Created!")
+
+print("Training BOW Shape:")
+print(X_train_bow.shape)
+
+print("Testing BOW Shape:")
+print(X_test_bow.shape)
+
+
+
+print("\nBOW Feature Names:")
+
+print(
+    bow_vectorizer.get_feature_names_out()[:20]
+)
+
+
+
+
+tfidf_vectorizer = TfidfVectorizer(
+    max_features=10000,
+    ngram_range=(1, 2)
+)
+
+
+
+X_train_tfidf = tfidf_vectorizer.fit_transform(
+    X_train
+)
+
+
+
+X_test_tfidf = tfidf_vectorizer.transform(
+    X_test
+)
+
+
+print("\nTF-IDF Representation Created!")
+
+print("Training TF-IDF Shape:")
+print(X_train_tfidf.shape)
+
+print("Testing TF-IDF Shape:")
+print(X_test_tfidf.shape)
+
+
+
+
+bow_model = LogisticRegression(
+    max_iter=1000,
+    random_state=42
+)
+
+
+bow_model.fit(
+    X_train_bow,
+    y_train
+)
+
+
+print("\nBOW Logistic Regression Model Trained!")
+
+
+
+
+tfidf_model = LogisticRegression(
+    max_iter=1000,
+    random_state=42
+)
+
+
+tfidf_model.fit(
+    X_train_tfidf,
+    y_train
+)
+
+
+print("\nTF-IDF Logistic Regression Model Trained!")
+
+
+
+
+def evaluate_model(model, X_test_features, y_test, model_name):
+
+    
+    y_pred = model.predict(
+        X_test_features
+    )
+
+    print("\n===================================")
+
+    print(model_name)
+
+    print("===================================")
+
+    
+    accuracy = accuracy_score(
+        y_test,
+        y_pred
+    )
+
+    
+    precision = precision_score(
+        y_test,
+        y_pred,
+        zero_division=0
+    )
+
+    
+    recall = recall_score(
+        y_test,
+        y_pred,
+        zero_division=0
+    )
+
+    
+    f1 = f1_score(
+        y_test,
+        y_pred,
+        zero_division=0
+    )
+
+
+    print("\nAccuracy:", round(accuracy, 4))
+
+    print("Precision:", round(precision, 4))
+
+    print("Recall:", round(recall, 4))
+
+    print("F1 Score:", round(f1, 4))
+
+
+    print("\nClassification Report:")
+
+    print(
+        classification_report(
+            y_test,
+            y_pred,
+            target_names=[
+                "Negative",
+                "Positive"
+            ],
+            zero_division=0
+        )
+    )
+
+
+    return y_pred
+
+
+
+bow_predictions = evaluate_model(
+    bow_model,
+    X_test_bow,
+    y_test,
+    "BOW Logistic Regression"
+)
+
+
+
+tfidf_predictions = evaluate_model(
+    tfidf_model,
+    X_test_tfidf,
+    y_test,
+    "TF-IDF Logistic Regression"
+)
+
+
+
+
+cm = confusion_matrix(
+    y_test,
+    tfidf_predictions
+)
+
+
+plt.figure(figsize=(7, 5))
+
+sns.heatmap(
+    cm,
+    annot=True,
+    fmt="d",
+    xticklabels=[
+        "Negative",
+        "Positive"
+    ],
+    yticklabels=[
+        "Negative",
+        "Positive"
+    ]
+)
+
+
+plt.title("TF-IDF Confusion Matrix")
+
+plt.xlabel("Predicted Sentiment")
+
+plt.ylabel("Actual Sentiment")
+
+plt.show()
+
+
+
+
+print("\n===================================")
+
+print("TEST A NEW REVIEW")
+
+print("===================================")
+
+
+new_sentence = input(
+    "\nEnter a review: "
+).strip()
+
+
+
+if not new_sentence:
+
+    new_sentence = "The food was absolutely amazing"
+
+
+
+cleaned_sentence = clean_text(
+    new_sentence
+)
+
+
+
+new_sentence_tfidf = tfidf_vectorizer.transform(
+    [cleaned_sentence]
+)
+
+
+
+prediction = tfidf_model.predict(
+    new_sentence_tfidf
+)[0]
+
+
+
+probabilities = tfidf_model.predict_proba(
+    new_sentence_tfidf
+)[0]
+
+
+
+if prediction == 1:
+
+    sentiment = "Positive"
+
+else:
+
+    sentiment = "Negative"
+
+
+confidence = probabilities[prediction] * 100
+
+
+print("\nOriginal Sentence:")
+print(new_sentence)
+
+
+print("\nCleaned Sentence:")
+print(cleaned_sentence)
+
+
+print("\nPredicted Sentiment:")
+print(sentiment)
+
+
+print("\nPrediction Confidence:")
+print(round(confidence, 2), "%")
+
+
+print("\nPositive Probability:")
+print(round(probabilities[1] * 100, 2), "%")
+
+
+print("\nNegative Probability:")
+print(round(probabilities[0] * 100, 2), "%")
+
+
+print("\nSentiment Analysis Completed!")
