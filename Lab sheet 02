@@ -1,0 +1,111 @@
+# Lab Sheet 02: The Overloaded Student
+
+## 1. Objective
+
+The objective of this activity is to use a Large Language Model (LLM) as a product-development partner to design an innovative product that helps university students carry, organize, or reduce the number of items they need during a typical university day.
+
+## 2. Problem Statement
+
+University students usually carry many items, including laptops, chargers, mobile phones, books, notebooks, stationery, water bottles, and headphones.
+
+Carrying these items separately can make students feel uncomfortable and can lead to disorganization, difficulty finding essential items, and unnecessary physical strain.
+
+Therefore, an innovative product is needed to help students organize their belongings efficiently and make their daily university life more convenient.
+
+## 3. Product Name
+
+**UniFlex – The Smart Student Backpack**
+
+## 4. Product Concept
+
+UniFlex is an innovative and multifunctional student backpack designed to help university students carry and organize their daily essentials efficiently.
+
+The backpack combines several useful storage features into one compact product. It includes dedicated compartments for electronic devices, books, stationery, and personal belongings.
+
+UniFlex also includes detachable storage pouches, allowing students to carry only the items they need for a particular activity.
+
+The main purpose of UniFlex is to reduce unnecessary items, improve organization, and provide a comfortable carrying experience for students.
+
+## 5. Key Features
+
+- **Laptop Compartment:** A padded compartment to protect laptops and tablets.
+- **Detachable Organizer:** A removable pouch for stationery, calculators, and small accessories.
+- **Integrated Cable Storage:** A dedicated space to organize charging cables and earphones.
+- **Water Bottle Holder:** A side compartment to carry a reusable water bottle.
+- **Foldable Shopping Bag:** A compact reusable bag stored inside the backpack for carrying additional items when needed.
+- **Smart Storage Design:** Separate compartments help students find their belongings easily.
+- **Lightweight Structure:** A lightweight design with comfortable shoulder straps to reduce carrying discomfort.
+
+## 6. Target Users
+
+The primary target users of UniFlex are:
+
+- University students
+- College students
+- Students who travel daily to educational institutions
+- Students who carry laptops and study materials regularly
+
+The secondary target users include office workers and individuals who need to carry electronic devices and personal belongings.
+
+## 7. Visual Prototype / Mock-up
+
+The visual prototype of UniFlex represents a modern student backpack with a compact and functional design.
+
+The prototype includes:
+
+- A main compartment for books and notebooks
+- A padded laptop compartment
+- A detachable stationery pouch
+- A side water bottle holder
+- A front pocket for a mobile phone and accessories
+- A small cable organizer
+- A foldable reusable bag
+
+The backpack is designed with a modern appearance, lightweight materials, and comfortable shoulder straps.
+
+## 8. Use of LLM as a Product Development Partner
+
+ChatGPT was used as a product-development partner during the design process.
+
+The LLM helped identify the problems faced by students, generate innovative product ideas, suggest useful features, identify target users, and improve the final product concept.
+
+### Example Prompts Used
+
+**Prompt 1:**
+
+"Suggest innovative product ideas to help university students carry fewer items and organize their belongings efficiently."
+
+**Prompt 2:**
+
+"Develop a multifunctional student backpack concept with unique features that solve the problem of overloaded students."
+
+**Prompt 3:**
+
+"Suggest key features and target users for an innovative student backpack."
+
+**Prompt 4:**
+
+"Describe a visual prototype for a modern student backpack that includes detachable organizers and smart storage compartments."
+
+## 9. Final Product Description
+
+UniFlex is a multifunctional student backpack that combines storage, organization, and convenience in a single product.
+
+It helps students carry their essential belongings in an organized manner while reducing the need for separate bags and storage accessories.
+
+The detachable organizer allows students to carry only the necessary items for different activities. Its lightweight design and practical compartments make it suitable for everyday university use.
+
+UniFlex provides a simple and innovative solution to the problem of overloaded students by improving organization and making daily transportation more convenient.
+
+## 10. Learning Outcomes
+
+Through this activity, the following learning outcomes were achieved:
+
+- Identified a real-world problem faced by university students.
+- Used an LLM to generate and improve product ideas.
+- Developed an innovative product concept.
+- Identified the key features and target users of the product.
+- Created a product design concept and visual prototype.
+- Understood how LLMs can support product development and creative problem-solving.
+
+
